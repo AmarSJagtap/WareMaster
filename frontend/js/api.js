@@ -1,5 +1,9 @@
 // API Client — handles all HTTP calls to the C# backend
-const API_BASE = 'http://localhost:5000/api';
+// In production (Nginx reverse proxy), API is at /api on same origin.
+// In local dev, API runs on localhost:5000.
+const API_BASE = (window.location.port === '3000' || window.location.port === '5500' || window.location.port === '8080')
+    ? 'http://localhost:5000/api'
+    : '/api';
 
 const Api = {
   _token: null,

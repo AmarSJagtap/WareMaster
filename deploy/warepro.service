@@ -1,0 +1,16 @@
+[Unit]
+Description=WarePro 3PL API
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/warepro/backend/WarePro.API
+ExecStart=/usr/bin/dotnet /opt/warepro/backend/WarePro.API/bin/Release/net8.0/publish/WarePro.API.dll
+Restart=always
+RestartSec=5
+SyslogIdentifier=warepro
+User=warepro
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://localhost:5000
+
+[Install]
+WantedBy=multi-user.target
