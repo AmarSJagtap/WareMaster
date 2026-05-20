@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3PL WarePro v2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<!-- Create User Modal -->
+<style>
+#createUserModal{z-index:10000}
+#createUserModal .modal{animation:cuSlideIn .22s ease}
+@keyframes cuSlideIn{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div style="position:absolute;top:28px;left:36px;z-index:2;display:flex;align-items:center;gap:12px;">
+    <div style="width:44px;height:44px;background:linear-gradient(135deg,#e88a1a,#d4760f);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M12 8L8 10.5v5L12 18l4-2.5v-5L12 8z" fill="#fff"/></svg>
+    </div>
+    <div>
+      <div style="font-size:22px;font-weight:700;color:#fff;letter-spacing:-0.5px;line-height:1.1;">WareMaster</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.55);letter-spacing:0.5px;">Warehouse Management</div>
+    </div>
+  </div>
+  <div class="login-shell">
+
+    <div class="login-visual">
+      <div class="login-hero-banner" style="position:relative;border-radius:26px;overflow:hidden;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;">
+        <div style="position:relative;z-index:2;padding:40px 36px;">
+          <div style="color:#e88a1a;font-size:13px;font-style:italic;letter-spacing:1px;margin-bottom:12px;">Smart. Efficient. Organized.</div>
+          <h1 style="font-size:44px;line-height:1.05;letter-spacing:-1.5px;color:#fff;margin:0 0 8px;">Smarter Warehouse<br>Management<br><span style="color:#e88a1a;">Stronger Business.</span></h1>
+          <p style="color:rgba(255,255,255,0.7);font-size:14px;line-height:1.6;max-width:46ch;margin-top:14px;">Take control of your inventory, streamline operations, and maximize efficiency with WarePro.</p>
+        </div>
+      </div>
+      <div class="login-features" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px;">
+        <div style="background:rgba(255,255,255,0.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:18px 16px;text-align:left;">
+          <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px;">📦</div>
+          <strong style="font-size:13px;color:#fff;display:block;">Real-Time Inventory</strong>
+          <span style="font-size:11.5px;color:rgba(255,255,255,0.55);line-height:1.5;margin-top:4px;display:block;">Track stock in real-time and avoid stockouts.</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:18px 16px;text-align:left;">
+          <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px;">🏠</div>
+          <strong style="font-size:13px;color:#fff;display:block;">Optimized Storage</strong>
+          <span style="font-size:11.5px;color:rgba(255,255,255,0.55);line-height:1.5;margin-top:4px;display:block;">Maximize space utilization and improve efficiency.</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:18px 16px;text-align:left;">
+          <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px;">🚚</div>
+          <strong style="font-size:13px;color:#fff;display:block;">Faster Operations</strong>
+          <span style="font-size:11.5px;color:rgba(255,255,255,0.55);line-height:1.5;margin-top:4px;display:block;">Speed up inbound, outbound and order fulfillment.</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:18px 16px;text-align:left;">
+          <div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px;">✅</div>
+          <strong style="font-size:13px;color:#fff;display:block;">Secure & Reliable</strong>
+          <span style="font-size:11.5px;color:rgba(255,255,255,0.55);line-height:1.5;margin-top:4px;display:block;">Role-based access and data security you can trust.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-box">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+        <div style="width:44px;height:44px;background:linear-gradient(135deg,#e88a1a,#d4760f);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M12 8L8 10.5v5L12 18l4-2.5v-5L12 8z" fill="#fff"/></svg>
+        </div>
+        <div>
+          <div style="font-size:22px;font-weight:700;color:#fff;letter-spacing:-0.5px;line-height:1.1;">WareMaster</div>
+          <div style="font-size:11px;color:var(--gray);letter-spacing:0.5px;">Warehouse Management</div>
+        </div>
+      </div>
+      <div style="margin-bottom:4px"><label>Username</label><input class="f-inp" id="lu" value="operator"></div>
+      <div style="margin-bottom:4px"><label>Password</label><input class="f-inp" type="password" id="lp" value="op1"></div>
+      <div style="margin-bottom:4px"><label>Portal</label>
+        <select class="f-inp" id="lr">
+          <option value="operator">Operator (Warehouse Staff)</option>
+          <option value="supplier">Supplier (View Only)</option>
+          <option value="customer">Customer (View Only)</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="login-actions">
+        <button class="btn btn-primary btn-block" id="loginBtn">Sign In</button>
+        <button class="btn btn-outline btn-block" id="toggleCreateUserBtn" type="button">+ Create User</button>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+
+<!-- CREATE USER MODAL -->
+<div id="createUserModal" class="modal-bg" style="z-index:10000">
+  <div class="modal" style="max-width:540px;width:100%">
+    <div class="modal-title">
+      <span>👤</span> Create User Access
+      <button class="modal-close" id="cancelCreateUserBtn" type="button" style="margin-left:auto">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--gray);margin-bottom:18px">An admin account is required to create a new login.</p>
+    <div class="f-2col">
+      <div class="f-row"><label>Admin Username</label><input class="f-inp" id="cuAdminUsername" placeholder="admin"></div>
+      <div class="f-row"><label>Admin Password</label><input class="f-inp" id="cuAdminPassword" type="password" placeholder="Admin password"></div>
+    </div>
+    <div class="f-2col">
+      <div class="f-row"><label>New Username</label><input class="f-inp" id="cuUsername" placeholder="new user"></div>
+      <div class="f-row"><label>New Password</label><input class="f-inp" id="cuPassword" type="password" placeholder="Temporary password"></div>
+    </div>
+    <div class="f-2col">
+      <div class="f-row"><label>Role</label>
+        <select class="f-inp" id="cuRole">
+          <option value="operator">Operator</option>
+          <option value="supplier">Supplier</option>
+          <option value="customer">Customer</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="f-row"><label>Linked Account</label><input class="f-inp" id="cuAccount" placeholder="Optional supplier or customer name"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+      <button class="btn btn-success" id="createUserBtn" type="button">✓ Create User</button>
+      <button class="btn btn-outline" id="cancelCreateUserBtn2" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="topbar-menu-btn" id="menuBtn" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+      <div class="logo" style="display:flex;align-items:center;gap:12px;">
+        <div style="width:44px;height:44px;background:linear-gradient(135deg,#e88a1a,#d4760f);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M12 8L8 10.5v5L12 18l4-2.5v-5L12 8z" fill="#fff"/></svg>
+        </div>
+        <div style="line-height:1.1;">
+          <div style="font-size:22px;font-weight:700;letter-spacing:-0.5px;">WareMaster</div>
+          <div style="font-size:11px;color:var(--gray);letter-spacing:0.5px;">Warehouse Management</div>
+        </div>
+      </div>
+      <span id="roleBadge" class="role-badge badge-operator">Operator</span>
+      <span style="font-size:11.5px;color:var(--gray)" id="whLabel">Warehouse: Chicago-IL-01</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+      <span style="font-size:12.5px;color:var(--lgray)" id="userChip">operator</span>
+      <button class="theme-toggle" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle light/dark theme">
+        <svg class="theme-icon-sun" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1zm0-14a1 1 0 0 1-1-1V3a1 1 0 1 1 2 0v1a1 1 0 0 1-1 1zm7 7a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2h-1a1 1 0 0 1-1-1zM4 12a1 1 0 0 1-1 1H2a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zm13.657-5.657a1 1 0 0 1 0-1.414l.707-.707a1 1 0 1 1 1.414 1.414l-.707.707a1 1 0 0 1-1.414 0zM6.343 17.657a1 1 0 0 1 0-1.414l-.707-.707a1 1 0 0 1 1.414-1.414l.707.707a1 1 0 0 1-1.414 1.414zM17.657 17.657a1 1 0 0 1-1.414 0l-.707-.707a1 1 0 0 1 1.414-1.414l.707.707a1 1 0 0 1 0 1.414zM6.343 6.343a1 1 0 0 1-1.414 0l-.707-.707A1 1 0 0 1 5.636 4.22l.707.707a1 1 0 0 1 0 1.414z"/></svg>
+        <svg class="theme-icon-moon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+      </button>
+      <button class="btn btn-outline btn-sm" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+  <div id="sidebarOverlay"></div>
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span>Dashboard</div>
+
+      <div class="nav-section op-only">Inward</div>
+      <div class="nav-item op-only" data-page="inward"><span class="nav-icon">📥</span>Inward Entry</div>
+      <div class="nav-item op-only" data-page="inward-list"><span class="nav-icon">📋</span>Inward Register</div>
+
+      <div class="nav-section op-only">Outward</div>
+      <div class="nav-item op-only" data-page="outward"><span class="nav-icon">🚚</span>Outward / Dispatch</div>
+      <div class="nav-item op-only" data-page="challan-list"><span class="nav-icon">📄</span>Delivery Challans</div>
+
+      <div class="nav-section">Inventory</div>
+      <div class="nav-item" data-page="stock"><span class="nav-icon">📦</span>Stock Ledger</div>
+      <div class="nav-item" data-page="locations"><span class="nav-icon">🗺️</span>Storage Locations</div>
+
+      <div class="nav-section">Billing</div>
+      <div class="nav-item op-only" data-page="billing"><span class="nav-icon">💰</span>Warehouse Invoices</div>
+
+      <div class="nav-section">Reports</div>
+      <div class="nav-item" data-page="reports"><span class="nav-icon">📈</span>Reports</div>
+
+      <div class="nav-section admin-only">Admin</div>
+      <div class="nav-item admin-only" data-page="masters"><span class="nav-icon">🏭</span>Masters Setup</div>
+      <div class="nav-item admin-only" data-page="audit"><span class="nav-icon">🔏</span>Audit Log</div>
+      <div class="nav-item admin-only" data-page="users"><span class="nav-icon">👥</span>User Management</div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-title">Operations Dashboard</div>
+  <div class="page-sub" id="dashSub">Live warehouse overview</div>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="chart-grid">
+    <div class="chart-box"><div class="chart-ttl">📦 Inward vs Outward (7 Days)</div><canvas id="cMovement"></canvas></div>
+    <div class="chart-box"><div class="chart-ttl">🗂️ Stock by Supplier</div><canvas id="cCategory"></canvas></div>
+    <div class="chart-box"><div class="chart-ttl">📍 GRNs by Supplier</div><canvas id="cSupplier"></canvas></div>
+    <div class="chart-box"><div class="chart-ttl">⏳ Aging (Days on Hand)</div><canvas id="cAging"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">⚠️ Alerts</span></div>
+    <div class="card-body" id="dashAlerts"></div>
+  </div>
+</div>
+
+<!-- INWARD ENTRY -->
+<div class="page" id="page-inward">
+  <div class="page-title">Inward Material Entry</div>
+  <div class="page-sub">Enter inward invoice details, part-wise quantities, packing info → generate QR/Barcode labels</div>
+  <div class="alert alert-info">📌 Complete Invoice Header first, then add each Part Code with packing & quantity details.</div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">📋 Inward Invoice Header</span></div>
+    <div class="card-body">
+      <div class="f-3col">
+        <div class="f-row"><label>Inward Reference No.</label><input id="iw_refno" placeholder="GRN-2024-0001"></div>
+        <div class="f-row"><label>Supplier Invoice No.</label><input id="iw_invno" placeholder="INV-SHA-7712"></div>
+        <div class="f-row"><label>Invoice Date</label><input type="date" id="iw_invdate"></div>
+      </div>
+      <div class="f-3col">
+        <div class="f-row"><label>Inward Date</label><input type="date" id="iw_indate"></div>
+        <div class="f-row"><label>Supplier</label>
+          <select id="iw_supplier">
+            <option value="">— Select Supplier —</option>
+          </select>
+        </div>
+        <div class="f-row"><label>Storage Location (Default)</label>
+          <select id="iw_loc"></select>
+        </div>
+      </div>
+      <div class="f-3col">
+        <div class="f-row"><label>Vehicle / Airway Bill No.</label><input id="iw_vehicle" placeholder="MH-04-AB-1234"></div>
+        <div class="f-row"><label>Total Gross Weight (kg)</label><input type="number" id="iw_grosswt" placeholder="142.5"></div>
+        <div class="f-row"><label>Overall Condition</label>
+          <select id="iw_cond">
+            <option>Good</option><option>Minor Damage</option><option>Damaged - Under Inspection</option><option>Rejected</option>
+          </select>
+        </div>
+      </div>
+      <div class="f-row"><label>Customs / Remarks</label><textarea id="iw_remarks" placeholder="CBP entry no., customs clearance ref, special instructions..."></textarea></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📦 Part / SKU Lines</span>
+      <button class="btn btn-outline btn-sm" id="addPartBtn">+ Add Part</button>
+    </div>
+    <div class="card-body" id="partLinesContainer"></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-success" id="saveInwardBtn">✅ Save Inward & Generate QR Labels</button>
+    <button class="btn btn-outline" id="clearInwardBtn">🗑️ Clear</button>
+  </div>
+  <div class="card" id="qrOutputCard" style="display:none;margin-top:20px">
+    <div class="card-header">
+      <span class="card-title">🏷️ Generated QR Labels</span>
+      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print Labels</button>
+    </div>
+    <div class="card-body" id="qrContainer" style="display:flex;flex-wrap:wrap;gap:16px"></div>
+  </div>
+</div>
+
+<!-- INWARD REGISTER -->
+<div class="page" id="page-inward-list">
+  <div class="page-title">Inward Register</div>
+  <div class="page-sub">All received inward invoices with part-wise details</div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Inward Records</span>
+      <div class="filter-row">
+        <input class="s-box" id="iwSrch" placeholder="Search GRN / Invoice / Part...">
+        <select class="s-box" id="iwSupF"><option value="">All Suppliers</option></select>
+        <button class="btn btn-outline btn-sm" id="iwExportBtn">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="inwardListTable">
+        <thead><tr><th>GRN #</th><th>Invoice No.</th><th>Inv. Date</th><th>Inward Date</th><th>Supplier</th><th>Parts</th><th>Total Qty</th><th>Total Pkgs</th><th>Location</th><th>Condition</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="inwardListBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- OUTWARD -->
+<div class="page" id="page-outward">
+  <div class="page-title">Outward / Dispatch</div>
+  <div class="page-sub">Raise dispatch against Customer PO · FIFO enforced · Generate Delivery Challan</div>
+  <div class="alert alert-warn">⚡ FIFO Enforced: System automatically picks oldest stock first for each part code.</div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">📋 Dispatch Header</span></div>
+    <div class="card-body">
+      <div class="f-3col">
+        <div class="f-row"><label>Delivery Challan No.</label><input id="ow_dcno" placeholder="DC-2024-0001"></div>
+        <div class="f-row"><label>Customer PO Number</label><input id="ow_pono" placeholder="CUST-PO-5512"></div>
+        <div class="f-row"><label>Dispatch Date</label><input type="date" id="ow_date"></div>
+      </div>
+      <div class="f-3col">
+        <div class="f-row"><label>Customer</label>
+          <select id="ow_cust">
+            <option value="">— Select Customer —</option>
+          </select>
+        </div>
+        <div class="f-row"><label>Carrier / Transporter</label>
+          <select id="ow_carrier"><option value="">— Select Carrier —</option></select>
+        </div>
+        <div class="f-row"><label>Vehicle / AWB No.</label><input id="ow_vehicle" placeholder="UPS-1Z999..."></div>
+      </div>
+      <div class="f-row"><label>Delivery Address</label><textarea id="ow_addr" placeholder="Customer delivery address..."></textarea></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📦 Outward Part Lines (FIFO)</span>
+      <button class="btn btn-outline btn-sm" id="addOutwardBtn">+ Add Part</button>
+    </div>
+    <div class="card-body" id="outwardPartsContainer"></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-success" id="saveOutwardBtn">✅ Confirm Dispatch & Generate Challan</button>
+    <button class="btn btn-outline" id="clearOutwardBtn">🗑️ Clear</button>
+  </div>
+</div>
+
+<!-- DELIVERY CHALLANS -->
+<div class="page" id="page-challan-list">
+  <div class="page-title">Delivery Challans</div>
+  <div class="page-sub">All outward delivery challans with billing details</div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Challan Register</span>
+      <div class="filter-row">
+        <input class="s-box" id="dcSrch" placeholder="Search DC / PO / Customer...">
+        <button class="btn btn-outline btn-sm" id="dcExportBtn">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="challanTable">
+        <thead><tr><th>DC No.</th><th>Date</th><th>Customer PO</th><th>Customer</th><th>Parts</th><th>Total Qty</th><th>Carrier</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="challanBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- STOCK LEDGER -->
+<div class="page" id="page-stock">
+  <div class="page-title">Stock Ledger</div>
+  <div class="page-sub">Real-time inventory with FIFO queue, bin locations, aging</div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Current Stock</span>
+      <div class="filter-row">
+        <input class="s-box" id="stSrch" placeholder="Search Part / SKU...">
+        <select class="s-box" id="stSupF"><option value="">All Suppliers</option></select>
+        <select class="s-box" id="stLocF"><option value="">All Locations</option></select>
+        <button class="btn btn-outline btn-sm" id="stExportBtn">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="stockTable">
+        <thead><tr><th>Part Code</th><th>Description</th><th>Supplier</th><th>GRN Ref</th><th>Lot/Batch</th><th>Location</th><th>Stock Qty</th><th>Packing Unit</th><th>Inward Date</th><th>Days on Hand</th><th>FIFO Seq</th><th>Status</th></tr></thead>
+        <tbody id="stockBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- LOCATIONS -->
+<div class="page" id="page-locations">
+  <div class="page-title">Storage Locations</div>
+  <div class="page-sub">Visual bin map — click any bin for occupancy details</div>
+  <div class="tabs" id="whTabs"></div>
+  <div class="card">
+    <div class="card-body">
+      <div style="display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap;font-size:12px">
+        <span><span style="background:#00d68f22;border:1px solid var(--green);padding:2px 10px;border-radius:5px;color:var(--green)">■</span> Occupied &lt;60%</span>
+        <span><span style="background:#ffb30022;border:1px solid var(--yellow);padding:2px 10px;border-radius:5px;color:var(--yellow)">■</span> 60–85%</span>
+        <span><span style="background:#f4433622;border:1px solid var(--red);padding:2px 10px;border-radius:5px;color:var(--red)">■</span> &gt;85% / Full</span>
+        <span><span style="background:var(--navy3);border:1px solid var(--border);padding:2px 10px;border-radius:5px;color:var(--gray)">■</span> Empty</span>
+      </div>
+      <div id="binGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:7px"></div>
+    </div>
+  </div>
+  <div class="card" id="binDetailCard"><div class="card-body"><span style="color:var(--gray)">Click a bin to view contents</span></div></div>
+</div>
+
+<!-- BILLING -->
+<div class="page" id="page-billing">
+  <div class="page-title">Warehouse Billing / Service Invoice</div>
+  <div class="page-sub">Generate invoices to Suppliers & Customers for handling, storage, and value-added services</div>
+  <div style="display:flex;gap:10px;margin-bottom:18px">
+    <button class="btn btn-primary" id="createBillingBtn">+ Create Service Invoice</button>
+  </div>
+  <div class="tabs" id="billingTabs">
+    <div class="tab active" data-tab="rate">Rate Card</div>
+    <div class="tab" data-tab="invoices">Issued Invoices</div>
+    <div class="tab" data-tab="outstanding">Outstanding</div>
+  </div>
+  <div id="billingTabContent"></div>
+</div>
+
+<!-- REPORTS -->
+<div class="page" id="page-reports">
+  <div class="page-title">Reports</div>
+  <div class="page-sub">Stock reports, aging, movement register, billing summary</div>
+  <div class="tabs" id="reportTabs">
+    <div class="tab active" data-tab="stock">Stock Statement</div>
+    <div class="tab" data-tab="aging">Aging Report</div>
+    <div class="tab" data-tab="movement">Movement Register</div>
+    <div class="tab" data-tab="billing">Billing Summary</div>
+  </div>
+  <div id="reportContent"></div>
+</div>
+
+<!-- MASTERS -->
+<div class="page" id="page-masters">
+  <div class="page-title">Masters Setup</div>
+  <div class="page-sub">Suppliers, Customers, Locations, Categories, Carriers, Warehouses, Pack Types, Units</div>
+  <div class="tabs" id="masterTabs" style="flex-wrap:wrap;">
+    <div class="tab active" data-tab="parts">Part Master</div>
+    <div class="tab" data-tab="suppliers">Suppliers</div>
+    <div class="tab" data-tab="customers">Customers</div>
+    <div class="tab" data-tab="locations">Locations</div>
+    <div class="tab" data-tab="categories">Categories</div>
+    <div class="tab" data-tab="carriers">Carriers</div>
+    <div class="tab" data-tab="warehouses">Warehouses</div>
+    <div class="tab" data-tab="packtypes">Pack Types</div>
+    <div class="tab" data-tab="units">Units</div>
+  </div>
+  <div id="masterContent"></div>
+</div>
+
+<!-- AUDIT -->
+<div class="page" id="page-audit">
+  <div class="page-title">Audit Log</div>
+  <div class="page-sub">All user actions · Tamper-evident · GDPR/CCPA compliant · 7-year retention</div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Activity Log</span>
+      <div class="filter-row">
+        <input class="s-box" id="auditSrch" placeholder="Search...">
+        <button class="btn btn-outline btn-sm" id="auditExportBtn">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div class="card-body" id="auditContainer"></div>
+  </div>
+</div>
+
+<!-- USERS -->
+<div class="page" id="page-users">
+  <div class="page-title">User Management</div>
+  <div class="page-sub">Create users, set role-linked accounts, and control access screen by screen</div>
+  <div id="userManagementContent"></div>
+</div>
+
+    </div><!-- /main -->
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+<div class="modal-bg" id="inwardDetailModal">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close="inwardDetailModal">✕</button>
+    <div class="modal-title">📥 Inward Detail</div>
+    <div id="inwardDetailBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="challanModal">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close="challanModal">✕</button>
+    <div class="modal-title">📄 Delivery Challan</div>
+    <div id="challanBody2"></div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Print</button>
+      <button class="btn btn-outline" data-close="challanModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="billingModal">
+  <div class="modal">
+    <button class="modal-close" data-close="billingModal">✕</button>
+    <div class="modal-title">💰 Create Service Invoice</div>
+    <div class="f-2col">
+      <div class="f-row"><label>Invoice No.</label><input id="bi_no" placeholder="WHINV-2024-001"></div>
+      <div class="f-row"><label>Invoice Date</label><input type="date" id="bi_date"></div>
+    </div>
+    <div class="f-2col">
+      <div class="f-row"><label>Bill To (Type)</label>
+        <select id="bi_totype"><option value="supplier">Supplier</option><option value="customer">Customer</option></select>
+      </div>
+      <div class="f-row"><label>Bill To (Name)</label>
+        <select id="bi_toname"></select>
+      </div>
+    </div>
+    <div class="f-row"><label>Billing Period</label><input id="bi_period" placeholder="e.g. September 2024"></div>
+    <div class="section-label" style="margin-top:16px">Service Charges</div>
+    <div id="billingLines">
+      <div class="f-3col" style="margin-bottom:8px">
+        <div class="f-row"><label>Service</label>
+          <select class="bi-svc">
+            <option>Storage (per pallet/week)</option><option>Inward Handling (per consignment)</option><option>Outward Handling (per dispatch)</option><option>Labeling / QR Printing</option><option>Repackaging</option><option>Pick & Pack</option><option>Custom Clearance Assistance</option>
+          </select>
+        </div>
+        <div class="f-row"><label>Qty / Units</label><input type="number" class="bi-qty" placeholder="10"></div>
+        <div class="f-row"><label>Rate (USD)</label><input type="number" class="bi-rate" placeholder="25.00"></div>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm" id="addBillingLineBtn" style="margin-bottom:14px">+ Add Service Line</button>
+    <div class="inv-total">
+      <div class="inv-total-row"><span>Subtotal</span><span id="bi_sub">$0.00</span></div>
+      <div class="inv-total-row"><span>Tax (GST/VAT 10%)</span><span id="bi_tax">$0.00</span></div>
+      <div class="inv-total-row grand"><span>Total Due</span><span id="bi_total">$0.00</span></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-success" id="saveBillingBtn">✅ Save & Preview Invoice</button>
+      <button class="btn btn-outline" data-close="billingModal">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="billingPreviewModal">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close="billingPreviewModal">✕</button>
+    <div class="modal-title">💰 Service Invoice Preview</div>
+    <div id="billingPreviewBody"></div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Print</button>
+      <button class="btn btn-outline" data-close="billingPreviewModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- JavaScript Modules -->
+<script src="js/api.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/inward.js"></script>
+<script src="js/outward.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/locations.js"></script>
+<script src="js/billing.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/masters.js"></script>
+<script src="js/audit.js"></script>
+<script src="js/users.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
