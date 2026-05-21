@@ -42,7 +42,7 @@ public class ReportsController : ControllerBase
             PartCode = g.Key,
             Description = g.First().Description,
             Supplier = g.First().Supplier,
-            Location = g.First().Location,
+            Location = string.Join(", ", g.Select(x => x.Location).Distinct()),
             TotalQty = g.Sum(x => x.Qty),
             Lots = g.Count(),
             MinDoh = g.Min(x => x.DaysOnHand),
@@ -84,7 +84,7 @@ public class ReportsController : ControllerBase
     }
 
     [HttpGet("movement")]
-    public IActionResult Movement()
+    public IActionResult Movement([FromQuery] string? from, [FromQuery] string? to)
     {
         if (!_access.HasScreenAccess(User, "reports"))
             return Forbid();
@@ -102,6 +102,10 @@ public class ReportsController : ControllerBase
             challans = challans.Where(c => c.Customer == account).ToList();
         }
 
+        var locWarehouseMap = _db.StorageLocations
+            .Where(l => l.IsActive)
+            .ToDictionary(l => l.Code, l => l.Warehouse);
+
         var movements = new List<object>();
 
         foreach (var iw in inwards)
@@ -117,6 +121,7 @@ public class ReportsController : ControllerBase
                     Party = iw.Supplier,
                     Qty = l.Qty,
                     Location = l.Location,
+                    Warehouse = locWarehouseMap.GetValueOrDefault(l.Location ?? "", "—"),
                     LotBatch = l.LotBatch
                 });
             }
@@ -135,12 +140,20 @@ public class ReportsController : ControllerBase
                     Party = dc.Customer,
                     Qty = l.DispQty,
                     Location = l.Location ?? "—",
+                    Warehouse = locWarehouseMap.GetValueOrDefault(l.Location ?? "", "—"),
                     LotBatch = l.LotBatch ?? "—"
                 });
             }
         }
 
-        return Ok(movements.OrderByDescending(m => ((dynamic)m).Date));
+        return Ok(movements
+            .Where(m => {
+                var dateStr = ((dynamic)m).Date as string ?? "";
+                if (!string.IsNullOrEmpty(from) && string.Compare(dateStr, from, StringComparison.Ordinal) < 0) return false;
+                if (!string.IsNullOrEmpty(to) && string.Compare(dateStr, to, StringComparison.Ordinal) > 0) return false;
+                return true;
+            })
+            .OrderByDescending(m => ((dynamic)m).Date));
     }
 
     [HttpGet("billing-summary")]

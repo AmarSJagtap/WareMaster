@@ -46,14 +46,14 @@ public static class SeedData
 
         // Storage Locations
         db.StorageLocations.AddRange(
-            new StorageLocation { Code = "A-01-01", Description = "Aisle A, Rack 01, Shelf 01", BinCapacity = 500, IsActive = true },
-            new StorageLocation { Code = "A-01-02", Description = "Aisle A, Rack 01, Shelf 02", BinCapacity = 500, IsActive = true },
-            new StorageLocation { Code = "A-02-01", Description = "Aisle A, Rack 02, Shelf 01", BinCapacity = 800, IsActive = true },
-            new StorageLocation { Code = "B-01-01", Description = "Aisle B, Rack 01, Shelf 01", BinCapacity = 1000, IsActive = true },
-            new StorageLocation { Code = "B-02-02", Description = "Aisle B, Rack 02, Shelf 02", BinCapacity = 1000, IsActive = true },
-            new StorageLocation { Code = "C-01-01", Description = "Aisle C, Rack 01, Shelf 01", BinCapacity = 1500, IsActive = true },
-            new StorageLocation { Code = "C-03-02", Description = "Aisle C, Rack 03, Shelf 02", BinCapacity = 2000, IsActive = true },
-            new StorageLocation { Code = "D-01-01", Description = "Aisle D, Rack 01, Shelf 01", BinCapacity = 750, IsActive = true }
+            new StorageLocation { Code = "A-01-01", Description = "Aisle A, Rack 01, Shelf 01", BinCapacity = 500, Warehouse = "Chicago-IL-01", IsActive = true },
+            new StorageLocation { Code = "A-01-02", Description = "Aisle A, Rack 01, Shelf 02", BinCapacity = 500, Warehouse = "Chicago-IL-01", IsActive = true },
+            new StorageLocation { Code = "A-02-01", Description = "Aisle A, Rack 02, Shelf 01", BinCapacity = 800, Warehouse = "Chicago-IL-01", IsActive = true },
+            new StorageLocation { Code = "B-01-01", Description = "Aisle B, Rack 01, Shelf 01", BinCapacity = 1000, Warehouse = "Chicago-IL-01", IsActive = true },
+            new StorageLocation { Code = "B-02-02", Description = "Aisle B, Rack 02, Shelf 02", BinCapacity = 1000, Warehouse = "Chicago-IL-01", IsActive = true },
+            new StorageLocation { Code = "C-01-01", Description = "Aisle C, Rack 01, Shelf 01", BinCapacity = 1500, Warehouse = "Dallas-TX-02", IsActive = true },
+            new StorageLocation { Code = "C-03-02", Description = "Aisle C, Rack 03, Shelf 02", BinCapacity = 2000, Warehouse = "Dallas-TX-02", IsActive = true },
+            new StorageLocation { Code = "D-01-01", Description = "Aisle D, Rack 01, Shelf 01", BinCapacity = 750, Warehouse = "Dallas-TX-02", IsActive = true }
         );
 
         // Pack Types

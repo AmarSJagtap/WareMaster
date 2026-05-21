@@ -321,11 +321,74 @@ canvas{max-height:230px}
   .login-copy-block h1{font-size:22px}
 }
 
+/* Dispatch Confirmation Popup */
+.confirm-overlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.6);z-index:99999;
+  display:flex;align-items:center;justify-content:center;
+  animation:confirmFadeIn .2s ease forwards;
+}
+@keyframes confirmFadeIn{from{opacity:0}to{opacity:1}}
+.confirm-box{
+  background:#fff;color:#111;border-radius:16px;padding:30px 34px;max-width:440px;width:92%;
+  box-shadow:0 24px 80px rgba(0,0,0,0.4);text-align:center;
+  animation:confirmSlideIn .25s ease forwards;
+}
+[data-theme="dark"] .confirm-box{background:#1e293b;color:#f1f5f9}
+@keyframes confirmSlideIn{from{opacity:0;transform:translateY(-20px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.confirm-icon{font-size:44px;margin-bottom:14px}
+.success-icon{animation:popIn .4s ease}
+@keyframes popIn{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.confirm-details{
+  background:#f8fafc;border-radius:10px;padding:14px 16px;text-align:left;
+  border:1px solid #e2e8f0;margin-top:10px;
+}
+[data-theme="dark"] .confirm-details{background:#0f172a;border-color:#334155}
+.confirm-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;font-size:13px;border-bottom:1px solid #e2e8f0;
+}
+[data-theme="dark"] .confirm-row{border-color:#334155}
+.confirm-row:last-child{border-bottom:none}
+.confirm-row span{color:#64748b}
+.confirm-row strong{color:#1e293b}
+[data-theme="dark"] .confirm-row span{color:#94a3b8}
+[data-theme="dark"] .confirm-row strong{color:#f1f5f9}
+.confirm-row.highlight{
+  background:rgba(22,163,106,0.1);margin:8px -10px 0;padding:9px 10px;
+  border-radius:8px;border-bottom:none;font-size:14px;
+}
+.confirm-row.highlight strong{color:#16a34a;font-size:15px}
+.confirm-box-wide{max-width:620px}
+.confirm-table{width:100%;border-collapse:collapse;font-size:12px}
+.confirm-table th{background:#f0f4f8;padding:6px 10px;text-align:left;font-weight:700;font-size:11px;color:#475569;border-bottom:1px solid #e2e8f0}
+.confirm-table td{padding:6px 10px;border-bottom:1px solid #f1f5f9}
+.confirm-table tr:last-child td{border-bottom:none}
+[data-theme="dark"] .confirm-table th{background:#1e293b;color:#94a3b8;border-color:#334155}
+[data-theme="dark"] .confirm-table td{border-color:#1e293b}
+
+/* Part Code Autocomplete */
+.ac-dropdown{
+  position:absolute;top:100%;left:0;right:0;z-index:9999;
+  background:#fff;border:1px solid #e2e8f0;border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.12);max-height:220px;overflow-y:auto;margin-top:2px;
+}
+[data-theme="dark"] .ac-dropdown{background:#1e293b;border-color:#334155;box-shadow:0 8px 24px rgba(0,0,0,0.4)}
+.ac-item{
+  padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid #f1f5f9;
+}
+.ac-item:last-child{border-bottom:none}
+.ac-item:hover{background:#f0f7ff}
+[data-theme="dark"] .ac-item{border-color:#334155}
+[data-theme="dark"] .ac-item:hover{background:#334155}
+
 /* Print — only QR labels */
 @media print{
   body *{visibility:hidden!important}
   #qrOutputCard, #qrOutputCard *,
   #detailQrContainer, #detailQrContainer *,
+  #challanModal, #challanModal *,
+  #billingModal, #billingModal *,
   .modal.modal-wide #detailQrContainer, .modal.modal-wide #detailQrContainer *{
     visibility:visible!important;
   }
@@ -337,6 +400,21 @@ canvas{max-height:230px}
     position:absolute;left:0;top:0;width:100%;
     background:#fff!important;
   }
+  #challanModal, #billingModal{
+    position:absolute!important;left:0;top:0;width:100%;background:transparent!important;overflow:visible!important;
+  }
+  #challanModal .modal, #billingModal .modal{
+    position:absolute!important;left:0;top:0;width:100%;max-width:100%;box-shadow:none!important;background:#fff!important;overflow:visible!important;border:none!important;
+  }
+  #challanModal .doc-preview, #billingModal .doc-preview{
+    padding:20px!important;background:#fff!important;color:#111!important;
+  }
+  #challanModal .doc-preview table, #billingModal .doc-preview table{
+    width:100%!important;border-collapse:collapse!important;
+  }
+  #challanModal .doc-preview th, #billingModal .doc-preview th{
+    background:#f0f4f8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
   .modal-bg{position:absolute!important;left:0;top:0;width:100%;background:transparent!important;overflow:visible!important}
   .modal{position:absolute!important;left:0;top:0;width:100%;box-shadow:none!important;background:#fff!important;overflow:visible!important}
   #qrContainer, #detailQrContainer{
@@ -347,5 +425,6 @@ canvas{max-height:230px}
     padding:12px!important;page-break-inside:avoid;
   }
   .qr-card .qr-lbl{color:#000!important}
-  .card-header button, .modal-close{display:none!important}
+  .card-header button, .modal-close, .btn[data-close], #challanModal .btn, #billingModal .btn{display:none!important}
+  #challanModal .btn[onclick*="print"], #billingModal .btn[onclick*="print"]{display:none!important}
 }

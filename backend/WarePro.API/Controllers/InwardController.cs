@@ -85,8 +85,17 @@ public class InwardController : ControllerBase
         if (string.IsNullOrWhiteSpace(dto.GrnNo) || string.IsNullOrWhiteSpace(dto.InvoiceNo) || string.IsNullOrWhiteSpace(dto.Supplier))
             return BadRequest(new { message = "GRN#, Invoice No., and Supplier are required" });
 
+        if (!DateTime.TryParse(dto.InwardDate, out _))
+            return BadRequest(new { message = "Invalid inward date format" });
+        if (!string.IsNullOrEmpty(dto.InvoiceDate) && !DateTime.TryParse(dto.InvoiceDate, out _))
+            return BadRequest(new { message = "Invalid invoice date format" });
+
         if (dto.Lines.Count == 0)
             return BadRequest(new { message = "At least one part line is required" });
+
+        // Check duplicate GRN
+        if (_db.Inwards.Any(i => i.GrnNo == dto.GrnNo))
+            return BadRequest(new { message = $"GRN# {dto.GrnNo} already exists" });
 
         var username = User.FindFirst(ClaimTypes.Name)?.Value ?? "unknown";
 
@@ -102,7 +111,7 @@ public class InwardController : ControllerBase
             Condition = dto.Condition,
             Remarks = dto.Remarks,
             Status = "Received",
-            Customer = dto.Lines.FirstOrDefault()?.LinkedCustomer,
+            Customer = dto.Lines.Select(l => l.LinkedCustomer).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().FirstOrDefault(),
             CreatedBy = username,
             Lines = dto.Lines.Select(l => new InwardLine
             {
@@ -129,6 +138,30 @@ public class InwardController : ControllerBase
         return Ok(inward);
     }
 
+    [HttpDelete("{grnNo}")]
+    public IActionResult Delete(string grnNo)
+    {
+        if (!_access.HasScreenAccess(User, "inward"))
+            return Forbid();
+
+        var inward = _db.Inwards.Include(i => i.Lines).FirstOrDefault(i => i.GrnNo == grnNo);
+        if (inward == null) return NotFound();
+
+        // Check if any dispatch references this GRN
+        var hasDispatches = _db.Challans.Include(c => c.Lines)
+            .Any(c => c.Lines.Any(l => l.FromGRN == grnNo));
+        if (hasDispatches)
+            return BadRequest(new { message = "Cannot delete — dispatches reference this GRN" });
+
+        _db.Inwards.Remove(inward);
+        _db.SaveChanges();
+
+        var username = User.FindFirst(ClaimTypes.Name)?.Value ?? "unknown";
+        _audit.Log(username, "Inward Deleted", grnNo);
+
+        return Ok(new { message = $"Inward {grnNo} deleted" });
+    }
+
     [HttpGet("next-grn")]
     public IActionResult GetNextGrn()
     {
@@ -146,6 +179,6 @@ public class InwardController : ControllerBase
             .DefaultIfEmpty(1000)
             .Max();
 
-        return Ok(new { grnNo = $"GRN-2024-{max + 1}" });
+        return Ok(new { grnNo = $"GRN-{DateTime.UtcNow.Year}-{max + 1}" });
     }
 }

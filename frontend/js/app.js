@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target === document.getElementById('createUserModal')) setCreateUserMode(false);
   });
   document.getElementById('createUserBtn')?.addEventListener('click', createUserFromLogin);
-  document.querySelectorAll('#createUserPanel input').forEach(input => {
+  document.querySelectorAll('#createUserModal input').forEach(input => {
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter') createUserFromLogin();
     });
@@ -174,9 +174,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Audit
   document.getElementById('auditSrch').addEventListener('input', renderAudit);
-  document.getElementById('auditExportBtn').addEventListener('click', () => {
-    // Download audit CSV from backend
-    window.open(API_BASE + '/audit/export', '_blank');
+  document.getElementById('auditExportBtn').addEventListener('click', async () => {
+    // Download audit CSV with auth header
+    try {
+      const res = await fetch(API_BASE + '/audit/export', { headers: { 'Authorization': 'Bearer ' + Api.getToken() } });
+      if (!res.ok) throw new Error('Export failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'audit-log.csv'; a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { showToast('⚠️ ' + (e.message || 'Export failed')); }
   });
 
   // Modal close buttons

@@ -158,7 +158,7 @@ async function doLogin() {
       if (el) el.value = todayStr;
     });
   } catch (e) {
-    alert('Invalid credentials.\nTry: operator/op1 · supplier1/sup1 · customer1/cus1 · admin/admin');
+    showToast('Invalid credentials. Check username, password & portal.', 'error');
   }
 }
 

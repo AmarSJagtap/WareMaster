@@ -47,9 +47,11 @@ async function initDashboard() {
       options: { ...copts }
     });
 
+    const grnLabels = Object.keys(data.charts.grnBySupplier || {});
+    const grnValues = Object.values(data.charts.grnBySupplier || {});
     _charts.sup = new Chart(document.getElementById('cSupplier'), {
       type: 'bar',
-      data: { labels: supLabels, datasets: [{ label: 'Units', data: supValues, backgroundColor: 'rgba(26,111,196,0.7)', borderRadius: 5 }] },
+      data: { labels: grnLabels, datasets: [{ label: 'GRNs', data: grnValues, backgroundColor: 'rgba(26,111,196,0.7)', borderRadius: 5 }] },
       options: { ...copts, indexAxis: 'y', scales: { x: { ticks: { color: '#7a90ab' }, grid: { color: gridC } }, y: { ticks: { color: '#7a90ab' }, grid: { color: gridC } } } }
     });
 

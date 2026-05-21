@@ -121,6 +121,7 @@ public class StockItem
     public string GrnNo { get; set; } = string.Empty;
     public string? LotBatch { get; set; }
     public string Location { get; set; } = string.Empty;
+    public string Warehouse { get; set; } = string.Empty;
     public int Qty { get; set; }
     public string PackType { get; set; } = string.Empty;
     public int NumPacks { get; set; }

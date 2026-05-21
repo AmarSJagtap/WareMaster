@@ -355,11 +355,12 @@
         <select class="s-box" id="stSupF"><option value="">All Suppliers</option></select>
         <select class="s-box" id="stLocF"><option value="">All Locations</option></select>
         <button class="btn btn-outline btn-sm" id="stExportBtn">⬇ Export CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="showTransferHistory()">📋 Transfer History</button>
       </div>
     </div>
     <div class="tbl-wrap">
       <table id="stockTable">
-        <thead><tr><th>Part Code</th><th>Description</th><th>Supplier</th><th>GRN Ref</th><th>Lot/Batch</th><th>Location</th><th>Stock Qty</th><th>Packing Unit</th><th>Inward Date</th><th>Days on Hand</th><th>FIFO Seq</th><th>Status</th></tr></thead>
+        <thead><tr><th>Part Code</th><th>Description</th><th>Supplier</th><th>GRN Ref</th><th>Lot/Batch</th><th>Warehouse</th><th>Location</th><th>Stock Qty</th><th>Packing Unit</th><th>Inward Date</th><th>Days on Hand</th><th>FIFO Seq</th><th>Status</th><th>Action</th></tr></thead>
         <tbody id="stockBody"></tbody>
       </table>
     </div>

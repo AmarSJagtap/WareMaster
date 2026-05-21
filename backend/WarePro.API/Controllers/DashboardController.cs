@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WarePro.API.Data;
 using WarePro.API.Models.DTOs;
 using WarePro.API.Services;
 
@@ -11,11 +13,13 @@ namespace WarePro.API.Controllers;
 [Authorize]
 public class DashboardController : ControllerBase
 {
+    private readonly AppDbContext _db;
     private readonly StockService _stock;
     private readonly UserAccessService _access;
 
-    public DashboardController(StockService stock, UserAccessService access)
+    public DashboardController(AppDbContext db, StockService stock, UserAccessService access)
     {
+        _db = db;
         _stock = stock;
         _access = access;
     }
@@ -37,10 +41,11 @@ public class DashboardController : ControllerBase
         var stats = new List<StatCard>();
         if (role == "customer")
         {
+            var customerChallans = _db.Challans.Count(c => c.Customer == account);
             stats.AddRange(new[]
             {
                 new StatCard { Icon = "📦", Value = myStock.Count.ToString(), Label = "Active Part Codes", CssClass = "sc-blue" },
-                new StatCard { Icon = "🚚", Value = "0", Label = "Deliveries This Month", CssClass = "sc-green" },
+                new StatCard { Icon = "🚚", Value = customerChallans.ToString(), Label = "Deliveries", CssClass = "sc-green" },
                 new StatCard { Icon = "📋", Value = "0", Label = "In Transit", CssClass = "sc-orange" },
                 new StatCard { Icon = "↩️", Value = "0", Label = "Pending Returns", CssClass = "sc-red" },
             });
@@ -56,17 +61,18 @@ public class DashboardController : ControllerBase
         }
         else
         {
+            var totalGrn = _db.Inwards.Count();
+            var totalChallans = _db.Challans.Count();
             stats.AddRange(new[]
             {
                 new StatCard { Icon = "📦", Value = totalQty.ToString("N0"), Label = "Total Units in Stock", CssClass = "sc-blue", Delta = "Live count" },
-                new StatCard { Icon = "📥", Value = "18", Label = "Total GRN Records", CssClass = "sc-green" },
-                new StatCard { Icon = "🚚", Value = "10", Label = "Delivery Challans", CssClass = "sc-orange" },
+                new StatCard { Icon = "📥", Value = totalGrn.ToString(), Label = "Total GRN Records", CssClass = "sc-green" },
+                new StatCard { Icon = "🚚", Value = totalChallans.ToString(), Label = "Delivery Challans", CssClass = "sc-orange" },
                 new StatCard { Icon = "⚠️", Value = lowStock.ToString(), Label = "Low Stock Alerts", CssClass = "sc-red" },
             });
         }
 
         // Chart data
-        var rng = new Random();
         var aging = new Dictionary<string, int>
         {
             ["0-15d"] = myStock.Where(s => s.DaysOnHand <= 15).Sum(s => s.Qty),
@@ -76,14 +82,31 @@ public class DashboardController : ControllerBase
             ["90d+"] = myStock.Where(s => s.DaysOnHand > 90).Sum(s => s.Qty)
         };
 
-        var suppliers = new[] { "ShanghaiTech Co.", "Korea Parts Ltd", "MexiParts SA", "EuroComp GmbH", "IndiaLogix Pvt" };
-        var stockBySup = suppliers.ToDictionary(s => s, s => myStock.Where(x => x.Supplier == s).Sum(x => x.Qty));
+        var stockBySup = myStock.GroupBy(s => s.Supplier)
+            .ToDictionary(g => g.Key, g => g.Sum(x => x.Qty));
+
+        var grnBySup = _db.Inwards
+            .GroupBy(i => i.Supplier)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var today = DateTime.UtcNow.Date;
+        var inwardDaily = Enumerable.Range(0, 7).Select(i =>
+        {
+            var date = today.AddDays(-6 + i).ToString("yyyy-MM-dd");
+            return _db.Inwards.Count(inv => inv.InwardDate == date);
+        }).ToList();
+        var outwardDaily = Enumerable.Range(0, 7).Select(i =>
+        {
+            var date = today.AddDays(-6 + i).ToString("yyyy-MM-dd");
+            return _db.Challans.Count(c => c.Date == date);
+        }).ToList();
 
         var charts = new ChartData
         {
-            InwardDaily = Enumerable.Range(0, 7).Select(_ => rng.Next(50, 300)).ToList(),
-            OutwardDaily = Enumerable.Range(0, 7).Select(_ => rng.Next(30, 250)).ToList(),
+            InwardDaily = inwardDaily,
+            OutwardDaily = outwardDaily,
             StockBySupplier = stockBySup,
+            GrnBySupplier = grnBySup,
             Aging = aging
         };
 

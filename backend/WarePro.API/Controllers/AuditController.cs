@@ -20,10 +20,13 @@ public class AuditController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll([FromQuery] string? search)
+    public IActionResult GetAll([FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 300)
     {
         if (!_access.HasScreenAccess(User, "audit"))
             return Forbid();
+
+        if (pageSize > 1000) pageSize = 1000;
+        if (page < 1) page = 1;
 
         var query = _db.AuditLogs.AsQueryable();
 
@@ -36,7 +39,14 @@ public class AuditController : ControllerBase
                 l.Detail.ToLower().Contains(s));
         }
 
-        return Ok(query.OrderByDescending(l => l.CreatedAt).Take(300).ToList());
+        var total = query.Count();
+        var logs = query.OrderByDescending(l => l.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+
+        Response.Headers["X-Total-Count"] = total.ToString();
+        return Ok(logs);
     }
 
     [HttpGet("export")]
@@ -47,8 +57,16 @@ public class AuditController : ControllerBase
 
         var logs = _db.AuditLogs.OrderByDescending(l => l.CreatedAt).ToList();
         var csv = "Time,User,Action,Detail\n" +
-                  string.Join("\n", logs.Select(l => $"{l.Time},{l.User},\"{l.Action}\",\"{l.Detail}\""));
+                  string.Join("\n", logs.Select(l =>
+                      $"\"{CsvEscape(l.Time)}\",\"{CsvEscape(l.User)}\",\"{CsvEscape(l.Action)}\",\"{CsvEscape(l.Detail)}\""
+                  ));
 
         return File(System.Text.Encoding.UTF8.GetBytes(csv), "text/csv", "audit-log.csv");
+    }
+
+    private static string CsvEscape(string? value)
+    {
+        if (string.IsNullOrEmpty(value)) return "";
+        return value.Replace("\"", "\"\"").Replace("\n", " ").Replace("\r", "");
     }
 }

@@ -72,7 +72,7 @@ public class UsersController : ControllerBase
         var user = new User
         {
             Username = req.Username.Trim(),
-            PasswordHash = req.Password.Trim(),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password.Trim()),
             Role = req.Role.Trim().ToLowerInvariant(),
             Account = NormalizeAccount(req.Account),
             ScreenAccess = _access.SerializePermissions(req.Permissions, req.Role.Trim().ToLowerInvariant())
@@ -112,13 +112,57 @@ public class UsersController : ControllerBase
         user.ScreenAccess = _access.SerializePermissions(req.Permissions, user.Role);
 
         if (!string.IsNullOrWhiteSpace(req.Password))
-            user.PasswordHash = req.Password.Trim();
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password.Trim());
 
         _db.SaveChanges();
 
         _audit.Log(GetActor(), "User Updated", $"{user.Username} · {user.Role}");
 
         return Ok(ToDto(user));
+    }
+
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        if (!_access.IsAdmin(User))
+            return Forbid();
+
+        var user = _db.Users.FirstOrDefault(u => u.Id == id);
+        if (user == null)
+            return NotFound(new { message = "User not found" });
+
+        // Prevent deleting yourself
+        var currentUserId = int.Parse(User.FindFirst("id")?.Value ?? "0");
+        if (user.Id == currentUserId)
+            return BadRequest(new { message = "Cannot delete your own account" });
+
+        _db.Users.Remove(user);
+        _db.SaveChanges();
+
+        _audit.Log(GetActor(), "User Deleted", $"{user.Username} · {user.Role}");
+
+        return Ok(new { message = $"User {user.Username} deleted" });
+    }
+
+    [HttpPut("{id:int}/reset-password")]
+    public IActionResult ResetPassword(int id, [FromBody] ResetPasswordRequest req)
+    {
+        if (!_access.IsAdmin(User))
+            return Forbid();
+
+        var user = _db.Users.FirstOrDefault(u => u.Id == id);
+        if (user == null)
+            return NotFound(new { message = "User not found" });
+
+        if (string.IsNullOrWhiteSpace(req.NewPassword) || req.NewPassword.Length < 4)
+            return BadRequest(new { message = "Password must be at least 4 characters" });
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.NewPassword.Trim());
+        _db.SaveChanges();
+
+        _audit.Log(GetActor(), "Password Reset", user.Username);
+
+        return Ok(new { message = $"Password reset for {user.Username}" });
     }
 
     private ManagedUserDto ToDto(User user)
@@ -142,4 +186,9 @@ public class UsersController : ControllerBase
     {
         return string.IsNullOrWhiteSpace(account) ? null : account.Trim();
     }
+}
+
+public class ResetPasswordRequest
+{
+    public string NewPassword { get; set; } = string.Empty;
 }

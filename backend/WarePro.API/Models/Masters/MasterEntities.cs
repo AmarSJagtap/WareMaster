@@ -30,6 +30,7 @@ namespace WarePro.API.Models.Masters
         public string Code { get; set; } = string.Empty;
         public string? Description { get; set; }
         public int BinCapacity { get; set; } = 1000;
+        public string Warehouse { get; set; } = "Chicago-IL-01";
         public bool IsActive { get; set; } = true;
     }
 

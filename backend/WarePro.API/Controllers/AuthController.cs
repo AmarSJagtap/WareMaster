@@ -29,11 +29,27 @@ public class AuthController : ControllerBase
     {
         var user = _db.Users.FirstOrDefault(u =>
             u.Username == req.Username &&
-            u.PasswordHash == req.Password &&
             u.Role == req.Portal);
 
         if (user == null)
             return Unauthorized(new { message = "Invalid credentials" });
+
+        // Support both legacy plain-text and BCrypt hashed passwords
+        bool validPassword;
+        if (user.PasswordHash.StartsWith("$2"))
+            validPassword = BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash);
+        else
+            validPassword = user.PasswordHash == req.Password;
+
+        if (!validPassword)
+            return Unauthorized(new { message = "Invalid credentials" });
+
+        // Auto-upgrade plain-text passwords to BCrypt on successful login
+        if (!user.PasswordHash.StartsWith("$2"))
+        {
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.Password);
+            _db.SaveChanges();
+        }
 
         var token = _jwt.GenerateToken(user);
         _audit.Log(user.Username, "Login", $"Portal: {user.Role}");

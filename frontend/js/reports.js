@@ -29,13 +29,19 @@ async function showReport(type) {
           </tbody></table></div></div>`;
 
     } else if (type === 'movement') {
-      const data = await Api.getMovementReport();
+      const fromDate = document.getElementById('mvFromDate')?.value || '';
+      const toDate = document.getElementById('mvToDate')?.value || '';
+      const data = await Api.getMovementReport(fromDate, toDate);
       rc.innerHTML = `<div class="card"><div class="card-header"><span class="card-title">Movement Register (Inward + Outward)</span>
-        <button class="btn btn-outline btn-sm" onclick="exportTable('rptMov','Report_Movement')">⬇ CSV</button></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="date" id="mvFromDate" class="f-inp" style="width:140px;font-size:12px" value="${fromDate}" onchange="showReport('movement')">
+          <input type="date" id="mvToDate" class="f-inp" style="width:140px;font-size:12px" value="${toDate}" onchange="showReport('movement')">
+          <button class="btn btn-outline btn-sm" onclick="exportTable('rptMov','Report_Movement')">⬇ CSV</button>
+        </div></div>
         <div class="tbl-wrap"><table id="rptMov">
-          <thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Part Code</th><th>Supplier/Customer</th><th>Qty</th><th>Location</th><th>Lot</th></tr></thead>
+          <thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Part Code</th><th>Supplier/Customer</th><th>Qty</th><th>Warehouse</th><th>Location</th><th>Lot</th></tr></thead>
           <tbody>${data.map(m => `
-            <tr><td>${esc(m.date)}</td><td><span class="tag ${m.type === 'IN' ? 'tg' : 'to'}">${m.type}</span></td><td style="font-size:11px">${esc(m.reference)}</td><td><b>${esc(m.partCode)}</b></td><td>${esc(m.party)}</td><td>${m.type === 'IN' ? '+' : '-'}${m.qty}</td><td><span class="bin-chip">${esc(m.location)}</span></td><td style="font-size:11px">${esc(m.lotBatch)}</td></tr>`).join('')}
+            <tr><td>${esc(m.date)}</td><td><span class="tag ${m.type === 'IN' ? 'tg' : 'to'}">${m.type}</span></td><td style="font-size:11px">${esc(m.reference)}</td><td><b>${esc(m.partCode)}</b></td><td>${esc(m.party)}</td><td>${m.type === 'IN' ? '+' : '-'}${m.qty}</td><td style="font-size:11px">${esc(m.warehouse)}</td><td><span class="bin-chip">${esc(m.location)}</span></td><td style="font-size:11px">${esc(m.lotBatch)}</td></tr>`).join('')}
           </tbody></table></div></div>`;
 
     } else if (type === 'billing') {

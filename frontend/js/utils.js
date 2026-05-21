@@ -80,7 +80,91 @@ const MasterCache = {
   warehouses() { return this.load('warehouses', () => Api.getWarehousesMaster()); },
   packTypes()  { return this.load('packtypes',  () => Api.getPackTypesMaster()); },
   units()      { return this.load('units',      () => Api.getUnitsMaster()); },
+  parts()      { return this.load('parts',      () => Api.getPartsMaster()); },
+  products()   { return this.load('products',   () => Api.getProductsMaster()); },
 };
+
+// ─── Part Code Autocomplete ───
+async function setupPartCodeAutocomplete(inputId, { onSelect } = {}) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+
+  const [parts, products] = await Promise.all([
+    MasterCache.parts().catch(() => []),
+    MasterCache.products().catch(() => [])
+  ]);
+
+  // Merge parts from stock + products master, dedupe by partCode
+  const seen = new Set();
+  const allParts = [];
+  (parts || []).forEach(p => {
+    const code = p.partCode || p.PartCode || '';
+    if (code && !seen.has(code)) {
+      seen.add(code);
+      allParts.push({ partCode: code, description: p.description || p.Description || '', category: p.category || p.Category || '' });
+    }
+  });
+  (products || []).forEach(p => {
+    const code = p.partCode || p.PartCode || '';
+    if (code && !seen.has(code)) {
+      seen.add(code);
+      allParts.push({ partCode: code, description: p.description || p.Description || '', category: p.category || p.Category || '' });
+    }
+  });
+
+  if (!allParts.length) return;
+
+  input.setAttribute('autocomplete', 'off');
+  const wrapper = input.parentElement;
+  wrapper.style.position = 'relative';
+
+  let dropdown = null;
+
+  function showDropdown(matches) {
+    removeDropdown();
+    if (!matches.length) return;
+    dropdown = document.createElement('div');
+    dropdown.className = 'ac-dropdown';
+    matches.slice(0, 8).forEach(p => {
+      const item = document.createElement('div');
+      item.className = 'ac-item';
+      item.innerHTML = `<b>${esc(p.partCode)}</b> <span style="color:#64748b;font-size:11px">— ${esc(p.description)}</span>`;
+      item.addEventListener('mousedown', e => {
+        e.preventDefault();
+        input.value = p.partCode;
+        removeDropdown();
+        if (onSelect) onSelect(p);
+      });
+      dropdown.appendChild(item);
+    });
+    wrapper.appendChild(dropdown);
+  }
+
+  function removeDropdown() {
+    if (dropdown) { dropdown.remove(); dropdown = null; }
+  }
+
+  input.addEventListener('input', () => {
+    const val = input.value.trim().toLowerCase();
+    if (!val) { removeDropdown(); return; }
+    const matches = allParts.filter(p =>
+      p.partCode.toLowerCase().includes(val) || p.description.toLowerCase().includes(val)
+    );
+    showDropdown(matches);
+  });
+
+  input.addEventListener('focus', () => {
+    const val = input.value.trim().toLowerCase();
+    if (val) {
+      const matches = allParts.filter(p =>
+        p.partCode.toLowerCase().includes(val) || p.description.toLowerCase().includes(val)
+      );
+      showDropdown(matches);
+    }
+  });
+
+  input.addEventListener('blur', () => setTimeout(removeDropdown, 150));
+}
 
 async function populateSelect(selectEl, items, { valueFn, labelFn, placeholder } = {}) {
   if (typeof selectEl === 'string') selectEl = document.getElementById(selectEl);

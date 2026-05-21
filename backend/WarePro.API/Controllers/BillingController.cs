@@ -69,6 +69,21 @@ public class BillingController : ControllerBase
         if (!_access.HasScreenAccess(User, "billing"))
             return Forbid();
 
+        if (string.IsNullOrWhiteSpace(dto.InvoiceNo))
+            return BadRequest(new { message = "Invoice number is required" });
+
+        if (string.IsNullOrWhiteSpace(dto.ToName))
+            return BadRequest(new { message = "Bill-to name is required" });
+
+        if (dto.Lines.Count == 0)
+            return BadRequest(new { message = "At least one billing line is required" });
+
+        if (dto.Lines.Any(l => l.Qty <= 0 || l.Rate <= 0))
+            return BadRequest(new { message = "All lines must have positive quantity and rate" });
+
+        if (_db.BillingInvoices.Any(b => b.InvoiceNo == dto.InvoiceNo))
+            return BadRequest(new { message = $"Invoice {dto.InvoiceNo} already exists" });
+
         var username = User.FindFirst(ClaimTypes.Name)?.Value ?? "unknown";
 
         var lines = dto.Lines.Select(l => new BillingLine

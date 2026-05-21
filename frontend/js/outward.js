@@ -45,6 +45,14 @@ function addOutwardRow() {
       <div class="f-row"><label>Pack Type</label><input id="ow_${id}_pktype" placeholder="Carton Box"></div>
     </div>`;
   document.getElementById('outwardPartsContainer').appendChild(div);
+
+  // Part code autocomplete
+  setupPartCodeAutocomplete(`ow_${id}_code`, {
+    onSelect: (p) => {
+      document.getElementById(`ow_${id}_desc`).value = p.description || '';
+      fillFifoInfo(id);
+    }
+  });
 }
 
 async function fillFifoInfo(id) {
@@ -92,10 +100,19 @@ async function saveOutward() {
   const lines = getOutwardLines();
   if (lines.length === 0) { showToast('⚠️ Add at least one part line'); return; }
 
+  const totalQty = lines.reduce((sum, l) => sum + (l.dispQty || 0), 0);
+  const totalPkgs = lines.reduce((sum, l) => sum + (l.numPacks || 1), 0);
+  const date = document.getElementById('ow_date').value;
+  const carrier = document.getElementById('ow_carrier').value || '—';
+  const vehicle = document.getElementById('ow_vehicle').value || '—';
+
+  const confirmed = await showDispatchConfirm({dcNo, customer, date, carrier, vehicle, lines, totalQty, totalPkgs});
+  if (!confirmed) return;
+
   const dto = {
     dcNo,
     poNo: document.getElementById('ow_pono').value,
-    date: document.getElementById('ow_date').value,
+    date,
     customer,
     carrier: document.getElementById('ow_carrier').value,
     vehicle: document.getElementById('ow_vehicle').value,
@@ -106,10 +123,85 @@ async function saveOutward() {
   try {
     const dc = await Api.createDispatch(dto);
     showChallanPreview(dc);
-    showToast('✅ Dispatch saved! Delivery Challan generated.');
+    showDispatchSuccess(dc);
+    clearOutward();
   } catch (e) {
     showToast('⚠️ ' + e.message);
   }
+}
+
+function showDispatchConfirm({dcNo, customer, date, carrier, vehicle, lines, totalQty, totalPkgs}) {
+  return new Promise(resolve => {
+    const linesHtml = lines.map((l, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><b>${esc(String(l.partCode || ''))}</b></td>
+        <td>${esc(String(l.description || ''))}</td>
+        <td>${l.numPacks || 0}</td>
+        <td>${esc(String(l.packType || ''))}</td>
+        <td><b>${l.dispQty || 0}</b></td>
+      </tr>`).join('');
+
+    const overlay = document.createElement('div');
+    overlay.className = 'confirm-overlay';
+    overlay.innerHTML = `
+      <div class="confirm-box confirm-box-wide">
+        <div class="confirm-icon">⚠️</div>
+        <h3 style="margin:0 0 6px;font-size:18px">Confirm Dispatch</h3>
+        <p style="color:#64748b;margin:0 0 16px;font-size:13px">Please review the details before confirming. This action cannot be undone.</p>
+        <div class="confirm-details">
+          <div class="confirm-row"><span>DC No:</span><strong>${esc(String(dcNo || ''))}</strong></div>
+          <div class="confirm-row"><span>Date:</span><strong>${esc(String(date || ''))}</strong></div>
+          <div class="confirm-row"><span>Customer:</span><strong>${esc(String(customer || ''))}</strong></div>
+          <div class="confirm-row"><span>Carrier:</span><strong>${esc(String(carrier || ''))}</strong></div>
+          <div class="confirm-row"><span>Vehicle:</span><strong>${esc(String(vehicle || ''))}</strong></div>
+        </div>
+        <div style="margin-top:14px;text-align:left">
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px">Part Lines (${lines.length})</div>
+          <div style="max-height:180px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px">
+            <table class="confirm-table">
+              <thead><tr><th>#</th><th>Part Code</th><th>Description</th><th>Pkgs</th><th>Pack Type</th><th>Dispatch Qty</th></tr></thead>
+              <tbody>${linesHtml}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="confirm-details" style="margin-top:10px">
+          <div class="confirm-row"><span>Total Packages:</span><strong>${totalPkgs}</strong></div>
+          <div class="confirm-row highlight"><span>Total Dispatch Qty:</span><strong>${totalQty}</strong></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:18px;justify-content:center">
+          <button class="btn btn-outline" id="confirmCancelBtn">Cancel</button>
+          <button class="btn btn-success" id="confirmDispatchBtn">✅ Confirm & Dispatch</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#confirmDispatchBtn').onclick = () => { overlay.remove(); resolve(true); };
+    overlay.querySelector('#confirmCancelBtn').onclick = () => { overlay.remove(); resolve(false); };
+  });
+}
+
+function showDispatchSuccess(dc) {
+  const totalQty = dc.lines.reduce((a, b) => a + b.dispQty, 0);
+  const overlay = document.createElement('div');
+  overlay.className = 'confirm-overlay';
+  overlay.innerHTML = `
+    <div class="confirm-box">
+      <div class="confirm-icon success-icon">✅</div>
+      <h3 style="margin:0 0 6px;font-size:18px;color:#16a34a">Dispatch Successful!</h3>
+      <p style="color:#64748b;margin:0 0 16px;font-size:13px">Delivery Challan has been generated successfully.</p>
+      <div class="confirm-details">
+        <div class="confirm-row"><span>DC No:</span><strong>${esc(String(dc.dcNo || ''))}</strong></div>
+        <div class="confirm-row"><span>Customer:</span><strong>${esc(String(dc.customer || ''))}</strong></div>
+        <div class="confirm-row"><span>Date:</span><strong>${esc(String(dc.date || ''))}</strong></div>
+        <div class="confirm-row"><span>Items:</span><strong>${dc.lines.length} line(s)</strong></div>
+        <div class="confirm-row highlight"><span>Total Qty Dispatched:</span><strong>${totalQty}</strong></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:18px;justify-content:center">
+        <button class="btn btn-primary" id="successOkBtn">OK</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#successOkBtn').onclick = () => overlay.remove();
 }
 
 function clearOutward() {
@@ -117,6 +209,27 @@ function clearOutward() {
   owRowCount = 0;
   addOutwardRow();
   initOutward();
+}
+
+async function deleteChallan(dcNo) {
+  if (!confirm(`Delete challan ${dcNo}? This cannot be undone.`)) return;
+  try {
+    await Api.deleteChallan(dcNo);
+    showToast('✅ Challan deleted');
+    renderChallanList();
+  } catch (e) {
+    showToast('⚠️ ' + (e.message || 'Delete failed'));
+  }
+}
+
+async function updateChallanStatus(dcNo, status) {
+  try {
+    await Api.updateChallanStatus(dcNo, status);
+    showToast(`✅ ${dcNo} → ${status}`);
+    renderChallanList();
+  } catch (e) {
+    showToast('⚠️ ' + (e.message || 'Status update failed'));
+  }
 }
 
 async function renderChallanList() {
@@ -129,7 +242,16 @@ async function renderChallanList() {
         <td>${c.lines.length}</td><td>${c.lines.reduce((a, b) => a + b.dispQty, 0)}</td>
         <td>${esc(c.carrier || '—')}</td>
         <td><span class="tag ${c.status === 'Delivered' ? 'tg' : c.status === 'In Transit' ? 'tb' : 'to'}">${esc(c.status)}</span></td>
-        <td><button class="btn btn-outline btn-xs" onclick="loadAndShowChallan('${esc(c.dcNo)}')">📄 View</button></td>
+        <td>
+          <button class="btn btn-outline btn-xs" onclick="loadAndShowChallan('${esc(c.dcNo)}')">📄 View</button>
+          <select class="s-box" style="font-size:11px;padding:2px 4px;width:auto;display:inline" onchange="updateChallanStatus('${esc(c.dcNo)}',this.value)">
+            <option value="" disabled selected>Status▾</option>
+            <option value="Dispatched" ${c.status==='Dispatched'?'disabled':''}>Dispatched</option>
+            <option value="In Transit" ${c.status==='In Transit'?'disabled':''}>In Transit</option>
+            <option value="Delivered" ${c.status==='Delivered'?'disabled':''}>Delivered</option>
+          </select>
+          ${c.status !== 'Delivered' ? `<button class="btn btn-outline btn-xs" style="color:var(--red)" onclick="deleteChallan('${esc(c.dcNo)}')">🗑️</button>` : ''}
+        </td>
       </tr>`).join('') || '<tr><td colspan="9" class="no-data">No challans found</td></tr>';
   } catch (e) {
     console.error('Challan list error:', e);

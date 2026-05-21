@@ -46,7 +46,7 @@ function paintUserManagement() {
     username: '',
     role: 'operator',
     account: '',
-    permissions: defaultPermissionsForRole('operator'),
+    permissions: [],
   };
 
   const screenCards = USER_MGMT_STATE.screens.map(screen => {
@@ -96,7 +96,7 @@ function paintUserManagement() {
         <div class="card-body">
           <input type="hidden" id="umId" value="${formUser.id || ''}">
           <div class="f-2col">
-            <div class="f-row"><label>Username</label><input id="umUsername" value="${esc(formUser.username)}" placeholder="e.g. storelead"></div>
+            <div class="f-row"><label>Username</label><input id="umUsername" value="${esc(formUser.username)}" placeholder="e.g. storelead" autocomplete="off"></div>
             <div class="f-row"><label>Role</label>
               <select id="umRole">
                 ${['operator', 'supplier', 'customer', 'admin'].map(role => `<option value="${role}" ${formUser.role === role ? 'selected' : ''}>${role}</option>`).join('')}
@@ -104,20 +104,36 @@ function paintUserManagement() {
             </div>
           </div>
           <div class="f-2col">
-            <div class="f-row"><label>${isCreateMode ? 'Password' : 'Password (leave blank to keep current)'}</label><input id="umPassword" type="password" placeholder="${isCreateMode ? 'Required' : 'Optional'}"></div>
-            <div class="f-row"><label>Linked Account</label><input id="umAccount" value="${esc(formUser.account || '')}" placeholder="Supplier or customer name if applicable"></div>
+            <div class="f-row"><label>${isCreateMode ? 'Password' : 'Password (leave blank to keep current)'}</label><input id="umPassword" type="password" placeholder="${isCreateMode ? 'Required' : 'Optional'}" autocomplete="new-password"></div>
+            <div class="f-row"><label>Linked Account</label><input id="umAccount" value="${esc(formUser.account || '')}" placeholder="Supplier or customer name if applicable" autocomplete="off"></div>
           </div>
           <div class="section-label" style="margin-top:12px">Screen Access</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px">${screenCards}</div>
           <div style="display:flex;gap:10px;margin-top:16px">
             <button class="btn btn-success" id="umSaveBtn">${isCreateMode ? 'Create User' : 'Save Changes'}</button>
             ${isCreateMode ? '' : '<button class="btn btn-outline" id="umCreateModeBtn">Create Another</button>'}
+            ${isCreateMode ? '' : '<button class="btn btn-outline" style="color:var(--yellow)" id="umResetPwBtn">🔑 Reset Password</button>'}
+            ${isCreateMode ? '' : '<button class="btn btn-outline" style="color:var(--red)" id="umDeleteBtn">🗑️ Delete</button>'}
           </div>
         </div>
       </div>
     </div>`;
 
   bindUserManagementEvents();
+}
+
+function clearUserForm() {
+  const username = document.getElementById('umUsername');
+  const password = document.getElementById('umPassword');
+  const account = document.getElementById('umAccount');
+  const umId = document.getElementById('umId');
+  if (username) username.value = '';
+  if (password) password.value = '';
+  if (account) account.value = '';
+  if (umId) umId.value = '';
+  document.querySelectorAll('input[name="um_permission"]').forEach(input => {
+    input.checked = false;
+  });
 }
 
 function bindUserManagementEvents() {
@@ -131,11 +147,13 @@ function bindUserManagementEvents() {
   document.getElementById('umNewBtn')?.addEventListener('click', () => {
     USER_MGMT_STATE.selectedId = null;
     paintUserManagement();
+    clearUserForm();
   });
 
   document.getElementById('umCreateModeBtn')?.addEventListener('click', () => {
     USER_MGMT_STATE.selectedId = null;
     paintUserManagement();
+    clearUserForm();
   });
 
   document.getElementById('umRole')?.addEventListener('change', () => {
@@ -158,6 +176,34 @@ function bindUserManagementEvents() {
   });
 
   document.getElementById('umSaveBtn')?.addEventListener('click', saveManagedUser);
+
+  document.getElementById('umDeleteBtn')?.addEventListener('click', async () => {
+    const id = USER_MGMT_STATE.selectedId;
+    if (!id) return;
+    const user = USER_MGMT_STATE.users.find(u => u.id === id);
+    if (!confirm(`Delete user "${user?.username}"? This cannot be undone.`)) return;
+    try {
+      await Api.deleteUser(id);
+      showToast('✅ User deleted');
+      USER_MGMT_STATE.selectedId = null;
+      renderUserManagement();
+    } catch (e) {
+      showToast('⚠️ ' + (e.message || 'Delete failed'));
+    }
+  });
+
+  document.getElementById('umResetPwBtn')?.addEventListener('click', async () => {
+    const id = USER_MGMT_STATE.selectedId;
+    if (!id) return;
+    const newPw = prompt('Enter new password (min 4 characters):');
+    if (!newPw || newPw.length < 4) { showToast('⚠️ Password must be at least 4 characters'); return; }
+    try {
+      await Api.resetUserPassword(id, newPw);
+      showToast('✅ Password reset successfully');
+    } catch (e) {
+      showToast('⚠️ ' + (e.message || 'Reset failed'));
+    }
+  });
 }
 
 async function saveManagedUser() {

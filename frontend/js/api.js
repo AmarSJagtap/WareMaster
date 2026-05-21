@@ -1,9 +1,7 @@
 // API Client — handles all HTTP calls to the C# backend
-// In production (Nginx reverse proxy), API is at /api on same origin.
-// In local dev, API runs on localhost:5000.
-const API_BASE = (window.location.port === '3000' || window.location.port === '5500' || window.location.port === '8080')
-    ? 'http://localhost:5000/api'
-    : '/api';
+const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? `${window.location.protocol}//${window.location.hostname}:5000/api`
+  : `${window.location.origin}/api`;
 
 const Api = {
   _token: null,
@@ -73,6 +71,7 @@ const Api = {
   },
   getInward(grnNo) { return this.get(`/inward/${encodeURIComponent(grnNo)}`); },
   createInward(data) { return this.post('/inward', data); },
+  deleteInward(grnNo) { return this.delete(`/inward/${encodeURIComponent(grnNo)}`); },
   getNextGrn() { return this.get('/inward/next-grn'); },
 
   // Outward
@@ -83,6 +82,8 @@ const Api = {
   },
   getChallan(dcNo) { return this.get(`/outward/challans/${encodeURIComponent(dcNo)}`); },
   createDispatch(data) { return this.post('/outward', data); },
+  deleteChallan(dcNo) { return this.delete(`/outward/challans/${encodeURIComponent(dcNo)}`); },
+  updateChallanStatus(dcNo, status) { return this.put(`/outward/challans/${encodeURIComponent(dcNo)}/status`, { status }); },
   getNextDc() { return this.get('/outward/next-dc'); },
   getFifoInfo(partCode) { return this.get(`/outward/fifo/${encodeURIComponent(partCode)}`); },
 
@@ -97,6 +98,8 @@ const Api = {
   getLocations(warehouse) {
     return this.get(`/stock/locations?warehouse=${encodeURIComponent(warehouse || 'Chicago-IL-01')}`);
   },
+  transferStock(data) { return this.post('/stock/transfer', data); },
+  getTransferHistory() { return this.get('/stock/transfers'); },
 
   // Billing
   getBillingInvoices(status) {
@@ -112,11 +115,20 @@ const Api = {
   // Reports
   getStockStatement() { return this.get('/reports/stock-statement'); },
   getAgingReport() { return this.get('/reports/aging'); },
-  getMovementReport() { return this.get('/reports/movement'); },
+  getMovementReport(from, to) {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    return this.get(`/reports/movement?${params}`);
+  },
   getBillingSummary() { return this.get('/reports/billing-summary'); },
 
   // Masters
   getPartsMaster() { return this.get('/masters/parts'); },
+  getProductsMaster() { return this.get('/masters/products'); },
+  createProduct(data) { return this.post('/masters/products', data); },
+  updateProduct(id, data) { return this.put(`/masters/products/${id}`, data); },
+  deleteProduct(id) { return this.delete(`/masters/products/${id}`); },
   getSuppliersMaster() { return this.get('/masters/suppliers'); },
   createSupplier(data) { return this.post('/masters/suppliers', data); },
   updateSupplier(id, data) { return this.put(`/masters/suppliers/${id}`, data); },
@@ -151,9 +163,11 @@ const Api = {
   deleteUnit(id) { return this.delete(`/masters/units/${id}`); },
 
   // Audit
-  getAuditLogs(search) {
+  getAuditLogs(search, page, pageSize) {
     const params = new URLSearchParams();
     if (search) params.set('search', search);
+    if (page) params.set('page', page);
+    if (pageSize) params.set('pageSize', pageSize);
     return this.get(`/audit?${params}`);
   },
 
@@ -162,4 +176,6 @@ const Api = {
   getUserScreens() { return this.get('/users/screens'); },
   createUser(data) { return this.post('/users', data); },
   updateUser(id, data) { return this.put(`/users/${id}`, data); },
+  deleteUser(id) { return this.delete(`/users/${id}`); },
+  resetUserPassword(id, newPassword) { return this.put(`/users/${id}/reset-password`, { newPassword }); },
 };

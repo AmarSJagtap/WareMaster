@@ -86,6 +86,14 @@ public class MastersController : ControllerBase
         if (!_access.HasScreenAccess(User, "masters")) return Forbid();
         var existing = _db.Suppliers.Find(id);
         if (existing == null) return NotFound();
+        // Check if supplier is referenced by any inward
+        if (_db.Inwards.Any(i => i.Supplier == existing.Name))
+        {
+            existing.IsActive = false;
+            _db.SaveChanges();
+            _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Deactivate Supplier", existing.Name);
+            return Ok(new { message = $"Supplier '{existing.Name}' deactivated (referenced by inward records)" });
+        }
         _db.Suppliers.Remove(existing);
         _db.SaveChanges();
         _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Delete Supplier", existing.Name);
@@ -134,6 +142,14 @@ public class MastersController : ControllerBase
         if (!_access.HasScreenAccess(User, "masters")) return Forbid();
         var existing = _db.Customers.Find(id);
         if (existing == null) return NotFound();
+        // Check if customer is referenced by any challan or inward
+        if (_db.Challans.Any(c => c.Customer == existing.Name) || _db.Inwards.Any(i => i.Customer == existing.Name))
+        {
+            existing.IsActive = false;
+            _db.SaveChanges();
+            _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Deactivate Customer", existing.Name);
+            return Ok(new { message = $"Customer '{existing.Name}' deactivated (referenced by records)" });
+        }
         _db.Customers.Remove(existing);
         _db.SaveChanges();
         _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Delete Customer", existing.Name);
@@ -167,6 +183,7 @@ public class MastersController : ControllerBase
         existing.Code = loc.Code;
         existing.Description = loc.Description;
         existing.BinCapacity = loc.BinCapacity;
+        existing.Warehouse = loc.Warehouse;
         existing.IsActive = loc.IsActive;
         _db.SaveChanges();
         _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Update Location", existing.Code);
@@ -179,6 +196,14 @@ public class MastersController : ControllerBase
         if (!_access.HasScreenAccess(User, "masters")) return Forbid();
         var existing = _db.StorageLocations.Find(id);
         if (existing == null) return NotFound();
+        // Check if location is referenced by any inward lines
+        if (_db.InwardLines.Any(l => l.Location == existing.Code))
+        {
+            existing.IsActive = false;
+            _db.SaveChanges();
+            _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Deactivate Location", existing.Code);
+            return Ok(new { message = $"Location '{existing.Code}' deactivated (referenced by stock records)" });
+        }
         _db.StorageLocations.Remove(existing);
         _db.SaveChanges();
         _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Delete Location", existing.Code);
@@ -401,6 +426,52 @@ public class MastersController : ControllerBase
         _db.UnitsOfMeasure.Remove(existing);
         _db.SaveChanges();
         _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Delete Unit", existing.Name);
+        return Ok();
+    }
+
+    // ── Products (Parts) ──
+    [HttpGet("products")]
+    public IActionResult Products()
+    {
+        if (!_access.HasScreenAccess(User, "masters")) return Forbid();
+        return Ok(_db.Products.Include(p => p.Category).Include(p => p.Unit).OrderBy(p => p.PartCode).ToList());
+    }
+
+    [HttpPost("products")]
+    public IActionResult CreateProduct([FromBody] Product product)
+    {
+        if (!_access.HasScreenAccess(User, "masters")) return Forbid();
+        _db.Products.Add(product);
+        _db.SaveChanges();
+        _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Create Product", product.PartCode);
+        return Ok(product);
+    }
+
+    [HttpPut("products/{id}")]
+    public IActionResult UpdateProduct(int id, [FromBody] Product product)
+    {
+        if (!_access.HasScreenAccess(User, "masters")) return Forbid();
+        var existing = _db.Products.Find(id);
+        if (existing == null) return NotFound();
+        existing.PartCode = product.PartCode;
+        existing.Description = product.Description;
+        existing.CategoryId = product.CategoryId;
+        existing.UnitId = product.UnitId;
+        existing.IsActive = product.IsActive;
+        _db.SaveChanges();
+        _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Update Product", existing.PartCode);
+        return Ok(existing);
+    }
+
+    [HttpDelete("products/{id}")]
+    public IActionResult DeleteProduct(int id)
+    {
+        if (!_access.HasScreenAccess(User, "masters")) return Forbid();
+        var existing = _db.Products.Find(id);
+        if (existing == null) return NotFound();
+        _db.Products.Remove(existing);
+        _db.SaveChanges();
+        _audit.Log(_access.GetCurrentUser(User)?.Username ?? "", "Delete Product", existing.PartCode);
         return Ok();
     }
 }
